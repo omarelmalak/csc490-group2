@@ -16,6 +16,9 @@
 #   weights/player_detector.pt         Player YOLO
 #   weights/logo_classifier.pth     logo_classifier weights
 #   Extra args after the script name are forwarded (e.g. --start-minute)
+#   Optional match-brand restriction (Wikipedia scrape → classifier subset):
+#     --clubs "Atlético Madrid" "Real Madrid CF" --match-season 2023-24
+#     --extra-brands "ea sports"
 #
 # Outputs
 # -------
@@ -24,12 +27,13 @@
 #     logo_classes_montage.jpg
 #     presence_scores_chart.jpg
 #     presence_by_brand.csv / presence_summary.json / hits.csv
+#     match_brands.json   (when --clubs / --manual-brands is used)
 #
 # Examples
 # --------
 #   ./run_pipeline.sh
 #   ./run_pipeline.sh --start-minute 0 --end-minute 10
-#   ./run_pipeline.sh --start-minute 70 --end-minute 72 --logo-conf 0.5
+#   ./run_pipeline.sh --clubs "Atlético Madrid" "Real Madrid CF" --match-season 2023-24
 #
 # =============================================================================
 set -euo pipefail

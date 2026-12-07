@@ -19,6 +19,7 @@ Detect → player containment → logo_classifier → presence scores.
 |------|----------------|
 | `run_pipeline.sh` | Wrapper: wires default video/weights into the full pipeline |
 | `scripts/render_detect_classify_presence.py` | Full detect → contain → logo_classifier → presence video + score artifacts |
+| `scripts/match_brands.py` | Wikipedia kit/sponsor scrape → match brand list (inference prior only) |
 | `scripts/train_and_render_brand_logos.py` | Alternate path: train/render **multi-class** brand YOLO (no logo_classifier) |
 | `notebooks/Logo_Detector_Train_Colab.ipynb` | Colab train for 1-class `logo_detector.pt` (incremental datasets + metric tracking) |
 | `notebooks/Logo_Classifier_Train_Colab.ipynb` | Colab train for logo_classifier only (`logo_classifier.pth`; no YOLO/detector) |
@@ -39,9 +40,16 @@ Each script/shell/notebook has a header comment with **inputs, outputs, and exam
 ```bash
 # copy a match into videos/, then:
 ./run_pipeline.sh --start-minute 0 --end-minute 10
+
+# Restrict logo_classifier to Wikipedia sponsors for that match (inference only):
+./run_pipeline.sh --start-minute 0 --end-minute 10 \
+  --clubs "Atlético Madrid" "Real Madrid CF" --match-season 2023-24 \
+  --extra-brands "ea sports"
 ```
 
 Outputs land in `outputs/atletico_pipeline_presence/`.
+Match-brand restriction is **not** part of training — keep `Logo_Classifier_Train_Colab.ipynb`
+on the full vocabulary; `--clubs` only masks logits at video time.
 
 ### Presence score
 

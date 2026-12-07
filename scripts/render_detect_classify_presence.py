@@ -7,6 +7,8 @@ What it does
 2. Keep logo boxes that sit on/inside a player (containment) and pass filters
    (conf, max area, optional skip-wide grass heuristic).
 3. Crop each kept box and classify brand with logo_classifier (`logo_classifier.pth`).
+   Optional: scrape Wikipedia match sponsors and **restrict softmax** to that subset
+   (inference prior only — does not change training).
 4. Draw labeled boxes on an output MP4 and compute a **presence score** per hit.
 
 Presence score (per logo hit)
@@ -29,6 +31,8 @@ Inputs
 --player-weights   Player YOLO (.pt), e.g. weights/player_detector.pt
 --logo-classifier-weights   logo_classifier checkpoint (.pth)
 --out-dir          Directory for video + score artifacts
+--clubs / --match-season / --extra-brands / --manual-brands
+                   Optional Wikipedia match-brand subset (see match_brands.py)
 --start-minute / --end-minute   Clip window (default 0–10)
 --logo-conf, --player-conf, --cls-conf-min, --max-box-area, --contain-thr
 --skip-wide        Drop frames that look like wide grass shots
@@ -51,6 +55,8 @@ python scripts/render_detect_classify_presence.py \\
   --player-weights weights/player_detector.pt \\
   --logo-classifier-weights weights/logo_classifier.pth \\
   --out-dir outputs/atletico_pipeline_presence \\
+  --clubs "Atlético Madrid" "Real Madrid CF" --match-season 2023-24 \\
+  --extra-brands "ea sports" \\
   --start-minute 0 --end-minute 10 \\
   --logo-conf 0.45 --max-box-area 0.25 --skip-wide
 
@@ -65,6 +71,7 @@ import csv
 import json
 import math
 import shutil
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -77,6 +84,16 @@ from PIL import Image
 from torchvision import transforms
 from torchvision.models import resnet50
 from ultralytics import YOLO
+
+_SCRIPTS = Path(__file__).resolve().parent
+if str(_SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS))
+
+from match_brands import (  # noqa: E402
+    resolve_allowed_class_ids,
+    save_brands_json,
+    scrape_match_sponsors,
+)
 
 
 def device_str() -> str:
@@ -273,6 +290,26 @@ def main() -> None:
     p.add_argument("--imgsz", type=int, default=640)
     p.add_argument("--device", default=None)
     p.add_argument("--fourcc", default="mp4v")
+    p.add_argument(
+        "--clubs",
+        nargs="+",
+        default=None,
+        help="Wikipedia club titles → scrape season sponsors and restrict classifier",
+    )
+    p.add_argument("--match-season", default=None, help="e.g. 2023-24 (required with --clubs)")
+    p.add_argument("--extra-brands", nargs="*", default=[], help="Always include these brands")
+    p.add_argument(
+        "--manual-brands",
+        nargs="*",
+        default=[],
+        help="If set, skip Wikipedia and use only this brand list",
+    )
+    p.add_argument(
+        "--match-brands-json",
+        type=Path,
+        default=None,
+        help="Optional precomputed brands JSON from match_brands.py",
+    )
     args = p.parse_args()
 
     device = args.device or device_str()
@@ -289,6 +326,34 @@ def main() -> None:
     player_m = YOLO(str(args.player_weights))
     logo_classifier, idx_to_class, temperature, other_key, preprocess = load_logo_classifier(args.logo_classifier_weights, device)
     print(f"logo_classifier classes={len(idx_to_class)} temp={temperature:.3f} other={other_key}")
+
+    # Optional match-brand subset (inference prior — does not retrain)
+    allowed_ids: list[int] | None = None
+    match_brands: list[dict] = []
+    brand_mapping: dict = {}
+    if args.match_brands_json and Path(args.match_brands_json).exists():
+        payload = json.loads(Path(args.match_brands_json).read_text(encoding="utf-8"))
+        match_brands = payload.get("brands") or [{"brand": b, "role": "manual", "source": "json"} for b in payload.get("names", [])]
+    elif args.manual_brands:
+        match_brands = scrape_match_sponsors([], "", [], args.manual_brands)
+    elif args.clubs:
+        if not args.match_season:
+            raise SystemExit("--match-season is required when using --clubs")
+        match_brands = scrape_match_sponsors(
+            args.clubs, args.match_season, args.extra_brands, []
+        )
+    if match_brands:
+        allowed_ids, brand_mapping = resolve_allowed_class_ids(
+            match_brands, idx_to_class, other_key=other_key
+        )
+        if not allowed_ids:
+            raise SystemExit("Match brands did not map to any logo_classifier classes")
+        save_brands_json(match_brands, out_dir / "match_brands.json", brand_mapping)
+        print(f"Restricting logo_classifier to {len(allowed_ids)} classes for this match")
+        class_mask = torch.full((len(idx_to_class),), -1e9, device=device)
+        class_mask[torch.tensor(allowed_ids, device=device)] = 0.0
+    else:
+        class_mask = None
 
     cap = cv2.VideoCapture(str(args.video))
     if not cap.isOpened():
@@ -373,11 +438,13 @@ def main() -> None:
                 batch = torch.stack(crops_batch).to(device)
                 with torch.no_grad():
                     logits = logo_classifier(batch) / max(temperature, 1e-6)
+                    if class_mask is not None:
+                        logits = logits + class_mask
                     probs = F.softmax(logits, dim=1)
-                    top2 = torch.topk(probs, k=2, dim=1)
+                    top2 = torch.topk(probs, k=min(2, probs.shape[1]), dim=1)
                 for i, (box, dconf, area_frac, clarity, crop_bgr, xy) in enumerate(meta):
                     p1 = float(top2.values[i, 0])
-                    p2 = float(top2.values[i, 1])
+                    p2 = float(top2.values[i, 1]) if top2.values.shape[1] > 1 else 0.0
                     cls_id = int(top2.indices[i, 0])
                     brand = idx_to_class.get(cls_id, f"class_{cls_id}")
                     if brand == other_key or p1 < args.cls_conf_min:
@@ -450,6 +517,9 @@ def main() -> None:
         "logo_weights": str(args.logo_weights),
         "player_weights": str(args.player_weights),
         "logo_classifier_weights": str(args.logo_classifier_weights),
+        "match_brands": match_brands,
+        "match_brand_class_mapping": brand_mapping,
+        "restricted_class_ids": allowed_ids,
         "out_video": str(out_video),
         "frames_written": n_written,
         "frames_with_brand_box": n_det_frames,
