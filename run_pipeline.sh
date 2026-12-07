@@ -7,14 +7,14 @@
 # ------------
 # Calls scripts/render_detect_classify_presence.py with the repo's default
 # weights and video paths. Pipeline:
-#   player YOLO → logo YOLO → containment → ResNet Doctor → presence scores
+#   player YOLO → logo YOLO → containment → logo_classifier → presence scores
 #
 # Inputs (defaults; override via flags passed through to the Python script)
 # -----------------------------------------------------------------------
 #   videos/athletico_real_2023.mp4     Match video (or local-data fallback)
 #   weights/logo_detector.pt           1-class logo YOLO
 #   weights/player_detector.pt         Player YOLO
-#   weights/resnet50_doctor_v2.pth     Brand classifier
+#   weights/logo_classifier.pth     logo_classifier weights
 #   Extra args after the script name are forwarded (e.g. --start-minute)
 #
 # Outputs
@@ -59,7 +59,7 @@ exec "$PY" "${ROOT}/scripts/render_detect_classify_presence.py" \
   --video "$VIDEO" \
   --logo-weights "${ROOT}/weights/logo_detector.pt" \
   --player-weights "${ROOT}/weights/player_detector.pt" \
-  --doctor-weights "${ROOT}/weights/resnet50_doctor_v2.pth" \
+  --logo-classifier-weights "${ROOT}/weights/logo_classifier.pth" \
   --out-dir "$OUT" \
   --logo-conf 0.45 --max-box-area 0.25 --skip-wide \
   "$@"

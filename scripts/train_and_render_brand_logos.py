@@ -10,7 +10,7 @@ Two subcommands:
 - ``video`` — Run a trained multi-class weights file on a match clip and draw
   class-labeled boxes (optional player-containment / skip-wide filters).
 
-This is **not** the class-agnostic ``logo`` detector + ResNet Doctor path used by
+This is **not** the class-agnostic ``logo`` detector + logo_classifier path used by
 ``render_detect_classify_presence.py``. Use this when you want one YOLO that both
 finds logos and names the brand (e.g. Hyundai / Emirates as separate classes).
 

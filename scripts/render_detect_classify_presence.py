@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Full match-video pipeline: logo detect → player contain → Doctor classify → presence.
+"""Full match-video pipeline: logo detect → player contain → logo_classifier → presence.
 
 What it does
 ------------
 1. Run player YOLO and 1-class logo YOLO on each frame.
 2. Keep logo boxes that sit on/inside a player (containment) and pass filters
    (conf, max area, optional skip-wide grass heuristic).
-3. Crop each kept box and classify brand with ResNet Doctor (`resnet50_doctor_v2`).
+3. Crop each kept box and classify brand with logo_classifier (`logo_classifier.pth`).
 4. Draw labeled boxes on an output MP4 and compute a **presence score** per hit.
 
 Presence score (per logo hit)
@@ -14,7 +14,7 @@ Presence score (per logo hit)
 presence = det_conf × cls_conf × size × clarity × margin
 
 - det_conf: YOLO logo confidence
-- cls_conf: Doctor top-1 softmax (temperature-scaled; halved if ``unknown``)
+- cls_conf: logo_classifier top-1 softmax (temperature-scaled; halved if ``unknown``)
 - size:     clip(sqrt(area_frac / 0.015), 0.1, 1.0)  — larger logos weigh more
 - clarity:  clip(LaplacianVar(crop) / 250, 0.1, 1.0) — sharper crops weigh more
 - margin:   clip((p1-p2)/0.3, 0.1, 1.0) — top1−top2 gap; ambiguous IDs down-weighted
@@ -27,7 +27,7 @@ Inputs
 --video            Match MP4
 --logo-weights     1-class logo YOLO (.pt), e.g. weights/logo_detector.pt
 --player-weights   Player YOLO (.pt), e.g. weights/player_detector.pt
---doctor-weights   ResNet Doctor checkpoint (.pth)
+--logo-classifier-weights   logo_classifier checkpoint (.pth)
 --out-dir          Directory for video + score artifacts
 --start-minute / --end-minute   Clip window (default 0–10)
 --logo-conf, --player-conf, --cls-conf-min, --max-box-area, --contain-thr
@@ -49,7 +49,7 @@ python scripts/render_detect_classify_presence.py \\
   --video videos/athletico_real_2023.mp4 \\
   --logo-weights weights/logo_detector.pt \\
   --player-weights weights/player_detector.pt \\
-  --doctor-weights weights/resnet50_doctor_v2.pth \\
+  --logo-classifier-weights weights/logo_classifier.pth \\
   --out-dir outputs/atletico_pipeline_presence \\
   --start-minute 0 --end-minute 10 \\
   --logo-conf 0.45 --max-box-area 0.25 --skip-wide
@@ -145,7 +145,7 @@ def presence_components(det_conf, cls_conf, area_frac, clarity, margin) -> dict:
     }
 
 
-def load_doctor(path: Path, device: str):
+def load_logo_classifier(path: Path, device: str):
     try:
         ckpt = torch.load(str(path), map_location="cpu", weights_only=False)
     except TypeError:
@@ -255,11 +255,11 @@ def make_presence_chart(brand_stats: list, out_path: Path):
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="Detect + Doctor classify + presence scores → video")
+    p = argparse.ArgumentParser(description="Detect + logo_classifier + presence scores → video")
     p.add_argument("--video", type=Path, required=True)
     p.add_argument("--logo-weights", type=Path, required=True)
     p.add_argument("--player-weights", type=Path, required=True)
-    p.add_argument("--doctor-weights", type=Path, required=True)
+    p.add_argument("--logo-classifier-weights", type=Path, required=True)
     p.add_argument("--out-dir", type=Path, required=True)
     p.add_argument("--start-minute", type=float, default=0.0)
     p.add_argument("--end-minute", type=float, default=10.0)
@@ -287,8 +287,8 @@ def main() -> None:
     print(f"device={device}")
     logo_m = YOLO(str(args.logo_weights))
     player_m = YOLO(str(args.player_weights))
-    doctor, idx_to_class, temperature, other_key, preprocess = load_doctor(args.doctor_weights, device)
-    print(f"Doctor classes={len(idx_to_class)} temp={temperature:.3f} other={other_key}")
+    logo_classifier, idx_to_class, temperature, other_key, preprocess = load_logo_classifier(args.logo_classifier_weights, device)
+    print(f"logo_classifier classes={len(idx_to_class)} temp={temperature:.3f} other={other_key}")
 
     cap = cv2.VideoCapture(str(args.video))
     if not cap.isOpened():
@@ -372,7 +372,7 @@ def main() -> None:
             if crops_batch:
                 batch = torch.stack(crops_batch).to(device)
                 with torch.no_grad():
-                    logits = doctor(batch) / max(temperature, 1e-6)
+                    logits = logo_classifier(batch) / max(temperature, 1e-6)
                     probs = F.softmax(logits, dim=1)
                     top2 = torch.topk(probs, k=2, dim=1)
                 for i, (box, dconf, area_frac, clarity, crop_bgr, xy) in enumerate(meta):
@@ -449,7 +449,7 @@ def main() -> None:
         "video": str(args.video),
         "logo_weights": str(args.logo_weights),
         "player_weights": str(args.player_weights),
-        "doctor_weights": str(args.doctor_weights),
+        "logo_classifier_weights": str(args.logo_classifier_weights),
         "out_video": str(out_video),
         "frames_written": n_written,
         "frames_with_brand_box": n_det_frames,
@@ -482,10 +482,10 @@ def main() -> None:
     readme.write_text(
         "\n".join(
             [
-                "Detection + Doctor classification + presence scores",
+                "Detection + logo_classifier + presence scores",
                 "==================================================",
                 "",
-                "Pipeline: player YOLO → logo YOLO → containment → ResNet Doctor → draw brand",
+                "Pipeline: player YOLO → logo YOLO → containment → logo_classifier → draw brand",
                 "",
                 "Presence score (per detection):",
                 "  presence = det_conf × cls_conf × size × clarity × margin",

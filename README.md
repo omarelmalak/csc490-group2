@@ -1,12 +1,12 @@
 # Jersey logo pipeline (final)
 
-Detect → player containment → Doctor classify → presence scores.
+Detect → player containment → logo_classifier → presence scores.
 
 ```
 .
 ├── scripts/          pipeline runners
-├── notebooks/        Colab logo-detector training
-├── weights/          logo YOLO, player YOLO, ResNet Doctor
+├── notebooks/        Colab logo_detector + logo_classifier training
+├── weights/          logo YOLO, player YOLO, logo_classifier
 ├── videos/           put match MP4s here (gitignored)
 ├── datasets/         Roboflow zips / train sets (gitignored)
 ├── outputs/          rendered videos + score charts
@@ -18,10 +18,10 @@ Detect → player containment → Doctor classify → presence scores.
 | Path | What it does |
 |------|----------------|
 | `run_pipeline.sh` | Wrapper: wires default video/weights into the full pipeline |
-| `scripts/render_detect_classify_presence.py` | Full detect → contain → Doctor → presence video + score artifacts |
-| `scripts/train_and_render_brand_logos.py` | Alternate path: train/render **multi-class** brand YOLO (no Doctor) |
+| `scripts/render_detect_classify_presence.py` | Full detect → contain → logo_classifier → presence video + score artifacts |
+| `scripts/train_and_render_brand_logos.py` | Alternate path: train/render **multi-class** brand YOLO (no logo_classifier) |
 | `notebooks/Logo_Detector_Train_Colab.ipynb` | Colab train for 1-class `logo_detector.pt` (incremental datasets + metric tracking) |
-| `notebooks/Doctor_ResNet50_Train_Colab.ipynb` | Colab train for Doctor only (`resnet50_doctor_v2.pth`; no YOLO/detector) |
+| `notebooks/Logo_Classifier_Train_Colab.ipynb` | Colab train for logo_classifier only (`logo_classifier.pth`; no YOLO/detector) |
 | `weights/` | Checkpoints (see `weights/README.md`) |
 
 Each script/shell/notebook has a header comment with **inputs, outputs, and examples**.
@@ -32,7 +32,7 @@ Each script/shell/notebook has a header comment with **inputs, outputs, and exam
 |------|------|
 | `weights/logo_detector.pt` | 1-class logo YOLO |
 | `weights/player_detector.pt` | Player YOLO (containment) |
-| `weights/resnet50_doctor_v2.pth` | Brand classifier |
+| `weights/logo_classifier.pth` | logo_classifier |
 
 ## Run
 
@@ -49,4 +49,4 @@ Outputs land in `outputs/atletico_pipeline_presence/`.
 
 - **size** — relative box area  
 - **clarity** — Laplacian sharpness of the crop  
-- **margin** — Doctor top-1 vs top-2 gap  
+- **margin** — logo_classifier top-1 vs top-2 gap  
