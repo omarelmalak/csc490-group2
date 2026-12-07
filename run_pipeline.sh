@@ -1,5 +1,37 @@
 #!/usr/bin/env bash
-# Detect (logo YOLO) → player containment → Doctor classify → presence video/scores.
+# =============================================================================
+# run_pipeline.sh — Convenience wrapper for the full detect + classify pipeline
+# =============================================================================
+#
+# What it does
+# ------------
+# Calls scripts/render_detect_classify_presence.py with the repo's default
+# weights and video paths. Pipeline:
+#   player YOLO → logo YOLO → containment → ResNet Doctor → presence scores
+#
+# Inputs (defaults; override via flags passed through to the Python script)
+# -----------------------------------------------------------------------
+#   videos/athletico_real_2023.mp4     Match video (or local-data fallback)
+#   weights/logo_detector.pt           1-class logo YOLO
+#   weights/player_detector.pt         Player YOLO
+#   weights/resnet50_doctor_v2.pth     Brand classifier
+#   Extra args after the script name are forwarded (e.g. --start-minute)
+#
+# Outputs
+# -------
+#   outputs/atletico_pipeline_presence/
+#     *_pipeline.mp4
+#     logo_classes_montage.jpg
+#     presence_scores_chart.jpg
+#     presence_by_brand.csv / presence_summary.json / hits.csv
+#
+# Examples
+# --------
+#   ./run_pipeline.sh
+#   ./run_pipeline.sh --start-minute 0 --end-minute 10
+#   ./run_pipeline.sh --start-minute 70 --end-minute 72 --logo-conf 0.5
+#
+# =============================================================================
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"

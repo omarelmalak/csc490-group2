@@ -1,19 +1,61 @@
 #!/usr/bin/env python3
-"""Full pipeline video: logo detect → player containment → ResNet Doctor classify.
+"""Full match-video pipeline: logo detect → player contain → Doctor classify → presence.
 
-Also computes a per-detection **presence score** and aggregates by brand.
+What it does
+------------
+1. Run player YOLO and 1-class logo YOLO on each frame.
+2. Keep logo boxes that sit on/inside a player (containment) and pass filters
+   (conf, max area, optional skip-wide grass heuristic).
+3. Crop each kept box and classify brand with ResNet Doctor (`resnet50_doctor_v2`).
+4. Draw labeled boxes on an output MP4 and compute a **presence score** per hit.
 
 Presence score (per logo hit)
 -----------------------------
 presence = det_conf × cls_conf × size × clarity × margin
 
 - det_conf: YOLO logo confidence
-- cls_conf: Doctor softmax (temperature-scaled)
+- cls_conf: Doctor top-1 softmax (temperature-scaled; halved if ``unknown``)
 - size:     clip(sqrt(area_frac / 0.015), 0.1, 1.0)  — larger logos weigh more
 - clarity:  clip(LaplacianVar(crop) / 250, 0.1, 1.0) — sharper crops weigh more
 - margin:   clip((p1-p2)/0.3, 0.1, 1.0) — top1−top2 gap; ambiguous IDs down-weighted
 
-Brand aggregate = mean(presence) over that brand's hits (also report sum/count).
+Per-brand avg_presence = mean(presence) over that brand's hits.
+Also reports sum/count and a hit-weighted overall average.
+
+Inputs
+------
+--video            Match MP4
+--logo-weights     1-class logo YOLO (.pt), e.g. weights/logo_detector.pt
+--player-weights   Player YOLO (.pt), e.g. weights/player_detector.pt
+--doctor-weights   ResNet Doctor checkpoint (.pth)
+--out-dir          Directory for video + score artifacts
+--start-minute / --end-minute   Clip window (default 0–10)
+--logo-conf, --player-conf, --cls-conf-min, --max-box-area, --contain-thr
+--skip-wide        Drop frames that look like wide grass shots
+
+Outputs (written under --out-dir)
+---------------------------------
+*.mp4                      Annotated detect+classify video
+logo_classes_montage.jpg   Top crops per brand by presence
+presence_scores_chart.jpg  Bar chart of avg presence by brand
+presence_by_brand.csv      Per-brand count / avg / sum / max
+presence_summary.json      Full run metadata + formula + brands
+hits.csv                   Per-detection rows
+README_presence.txt        Human-readable summary
+
+Example
+-------
+python scripts/render_detect_classify_presence.py \\
+  --video videos/athletico_real_2023.mp4 \\
+  --logo-weights weights/logo_detector.pt \\
+  --player-weights weights/player_detector.pt \\
+  --doctor-weights weights/resnet50_doctor_v2.pth \\
+  --out-dir outputs/atletico_pipeline_presence \\
+  --start-minute 0 --end-minute 10 \\
+  --logo-conf 0.45 --max-box-area 0.25 --skip-wide
+
+# Or use the wrapper:
+./run_pipeline.sh --start-minute 0 --end-minute 10
 """
 
 from __future__ import annotations

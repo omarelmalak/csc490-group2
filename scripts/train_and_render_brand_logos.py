@@ -1,26 +1,60 @@
 #!/usr/bin/env python3
-"""Train a multi-class brand-logo YOLO detector, then render predictions on match video.
+"""Train or render a **multi-class** brand-logo YOLO (detect + brand ID in one head).
 
-The branded boxes in the earlier ``predictions/`` folder (e.g. ``riyadh air 0.90``,
-``hyundai 0.26``) came from a **multi-class** YOLO head — detection and brand ID in
-one model. That is NOT the class-agnostic ``logo`` detector + ResNet Doctor path
-(``train_logo_yolo.py`` / ``build_merged_logo_dataset.py``).
+What it does
+------------
+Two subcommands:
 
-This script is the multi-class path that matches those prediction overlays.
+- ``train`` — Fine-tune YOLOv8 on a Roboflow YOLOv8 export (folder with
+  ``data.yaml``, or a ``.zip``). Writes Ultralytics runs under ``outputs/runs/``.
+- ``video`` — Run a trained multi-class weights file on a match clip and draw
+  class-labeled boxes (optional player-containment / skip-wide filters).
+
+This is **not** the class-agnostic ``logo`` detector + ResNet Doctor path used by
+``render_detect_classify_presence.py``. Use this when you want one YOLO that both
+finds logos and names the brand (e.g. Hyundai / Emirates as separate classes).
+
+Inputs
+------
+train:
+  --data            Dataset folder or Roboflow ``.zip`` (must contain data.yaml)
+  --epochs, --batch, --imgsz, --model, --name, --project, --device, ...
+  --export-weights  Optional path to copy ``best.pt`` after training
+
+video:
+  --weights         Trained multi-class YOLO ``.pt``
+  --video           Match MP4
+  --out             Output annotated MP4 path
+  --start-minute / --end-minute
+  --conf, --iou, --imgsz, --device
+  --require-player / --player-weights / --contain-thr   Optional containment
+  --skip-wide       Optional wide-shot filter
+
+Outputs
+-------
+train:
+  outputs/runs/<name>/weights/best.pt   Trained detector
+  outputs/runs/<name>/results.csv       Train metrics
+  (plus Ultralytics plots under the run folder)
+
+video:
+  --out MP4                             Boxes labeled with class name + conf
+  Sibling ``.json`` summary next to --out when written by the renderer
 
 Examples
 --------
-# Train on a Roboflow YOLOv8 export (folder with data.yaml, or a .zip)
-python train_and_render_brand_logos.py train \\
-  --data /path/to/Logo Detector.v1i.yolov8.zip \\
+# Train on a Roboflow YOLOv8 export
+python scripts/train_and_render_brand_logos.py train \\
+  --data datasets/Logo_Detector.v1i.yolov8.zip \\
   --epochs 50 --name atletico_brands
 
-# Render minutes 70–72 of a match at full frame rate (every frame, close+wide)
-python train_and_render_brand_logos.py video \\
-  --weights .../runs/atletico_brands/weights/best.pt \\
-  --video /path/to/athletico_real_2023.mp4 \\
+# Render minutes 70–72 of a match
+python scripts/train_and_render_brand_logos.py video \\
+  --weights outputs/runs/atletico_brands/weights/best.pt \\
+  --video videos/athletico_real_2023.mp4 \\
   --start-minute 70 --end-minute 72 \\
-  --out /path/to/output/preds_70_72.mp4
+  --out outputs/preds_70_72.mp4 \\
+  --require-player --player-weights weights/player_detector.pt --skip-wide
 """
 
 from __future__ import annotations
