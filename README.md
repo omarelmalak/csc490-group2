@@ -20,7 +20,7 @@ Detect → player containment → Doctor classify → presence scores.
 | `run_pipeline.sh` | Wrapper: wires default video/weights into the full pipeline |
 | `scripts/render_detect_classify_presence.py` | Full detect → contain → Doctor → presence video + score artifacts |
 | `scripts/train_and_render_brand_logos.py` | Alternate path: train/render **multi-class** brand YOLO (no Doctor) |
-| `notebooks/Logo_Detector_Train_Colab.ipynb` | Colab train for 1-class `logo_detector.pt` |
+| `notebooks/Logo_Detector_Train_Colab.ipynb` | Colab train for 1-class `logo_detector.pt` (incremental datasets + metric tracking) |
 | `notebooks/Doctor_ResNet50_Train_Colab.ipynb` | Colab train for Doctor (`resnet50_doctor_v2.pth`) — from `Untitled10_v3` |
 | `weights/` | Checkpoints (see `weights/README.md`) |
 
