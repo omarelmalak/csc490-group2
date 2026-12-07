@@ -23,6 +23,7 @@ Detect → player containment → logo_classifier → presence scores.
 | `scripts/train_and_render_brand_logos.py` | Alternate path: train/render **multi-class** brand YOLO (no logo_classifier) |
 | `notebooks/Logo_Detector_Train_Colab.ipynb` | Colab train for 1-class `logo_detector.pt` (incremental datasets + metric tracking) |
 | `notebooks/Logo_Classifier_Train_Colab.ipynb` | Colab train for logo_classifier only (`logo_classifier.pth`; no YOLO/detector) |
+| `notebooks/OWL_Match_Labeler_Colab.ipynb` | Per-match OWLv2 few-shot labeling → YOLO export for detector data |
 | `weights/` | Checkpoints (see `weights/README.md`) |
 
 Each script/shell/notebook has a header comment with **inputs, outputs, and examples**.
