@@ -14,7 +14,7 @@ the `.pt` / `.pth` files themselves cannot hold source comments.)
 - **Logo / player YOLO:** frame image in → boxes `(xyxy, conf, cls)` out.
 - **Doctor:** logo crop (224×224, ImageNet-normalized) in → softmax over brand vocab out.
 
-## Retrain logo detector
+## Retrain
 
-Use `notebooks/Logo_Detector_Train_Colab.ipynb`, then replace `logo_detector.pt`
-with the new `best.pt`.
+- **Logo detector:** `notebooks/Logo_Detector_Train_Colab.ipynb` → replace `logo_detector.pt` with new `best.pt`.
+- **Doctor classifier:** `notebooks/Doctor_ResNet50_Train_Colab.ipynb` (from `Untitled10_v3`) → replace `resnet50_doctor_v2.pth`.
