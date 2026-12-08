@@ -9,6 +9,11 @@ videos/*
 !videos/.gitkeep
 datasets/*
 !datasets/.gitkeep
+!datasets/README.md
+!datasets/custom-matches/
+!datasets/custom-matches/.gitkeep
+!datasets/pre-existing-logos/
+!datasets/pre-existing-logos/.gitkeep
 outputs/*
 !outputs/.gitkeep
 

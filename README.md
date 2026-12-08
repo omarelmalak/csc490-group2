@@ -119,8 +119,10 @@ csc490-group2/
 │
 ├── videos/                   ← put match MP4s here (contents gitignored)
 │   └── .gitkeep
-├── datasets/                 ← Roboflow YOLO zips / train data (contents gitignored)
-│   └── .gitkeep
+├── datasets/                 ← Roboflow YOLO zips (see datasets/README.md; zips gitignored)
+│   ├── README.md
+│   ├── custom-matches/       # our match-labeled Roboflow exports
+│   └── pre-existing-logos/   # third-party / public logo Roboflow projects
 └── outputs/                  ← rendered videos, charts, CSVs, Ultralytics runs (gitignored)
     └── .gitkeep
 ```
@@ -142,7 +144,7 @@ These directories ship with only a `.gitkeep` so Git keeps the folder. Their *co
 | Folder | You put here | Produced by |
 |--------|--------------|-------------|
 | **`videos/`** | Match broadcast MP4s (e.g. `athletico_real_2023.mp4`) | You / data collection |
-| **`datasets/`** | Roboflow YOLOv8 `.zip` exports for training detectors | Roboflow / OWL export |
+| **`datasets/`** | Roboflow YOLOv8 `.zip` exports (`custom-matches/` + `pre-existing-logos/`); see [`datasets/README.md`](datasets/README.md) | Roboflow / OWL export |
 | **`outputs/`** | Pipeline renders, presence charts/CSVs, optional Ultralytics train runs | `run_pipeline.sh`, scripts, local YOLO train |
 | **`results/custom-pipeline/classifier/`** | Placeholder for logo_classifier training charts (empty for now) | `Logo_Classifier_Train_Colab.ipynb` |
 
