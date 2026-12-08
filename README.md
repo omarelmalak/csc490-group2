@@ -18,6 +18,20 @@ There is also an **alternate one-shot path**: a single multi-class YOLO that bot
 
 Branch intended for use: **`final`**.
 
+## Dataset inputs by Colab notebook (quick reference)
+
+[![Dataset & Roboflow Tracking Sheet](https://img.shields.io/badge/Open-Dataset%20%26%20Roboflow%20Tracking%20Sheet-34A853?style=for-the-badge&logo=google-sheets&logoColor=white)](https://docs.google.com/spreadsheets/d/1aFTflmiIrB43JPFam8_wSHL7xt5BLDmXt1YirBrDbgg/edit?usp=sharing)
+
+This sheet is the canonical record of dataset construction and Roboflow exports used across runs.
+
+| Notebook | Primary dataset input(s) |
+|----------|---------------------------|
+| `notebooks/Logo_Detector_Train_Colab.ipynb` | Roboflow YOLOv8 `.zip` logo datasets uploaded in Colab (merged + remapped to single class `logo`), including the 9-match baseline and optional larger football-logo sets |
+| `notebooks/Logo_Classifier_Train_Colab.ipynb` | Brand logo classification image dataset (full class vocabulary) for ResNet training; exported as classifier-ready train/val structure from the data build workflow |
+| `notebooks/Player_Detector_Train_Colab.ipynb` | Roboflow `soccer-iqjx5` v2 player dataset (YOLOv8 format) |
+| `notebooks/OneShot_MultiClass_Detector_Colab.ipynb` | Multi-class Roboflow YOLOv8 `.zip` datasets that keep brand class names (no collapse to `logo`) |
+| `notebooks/OWL_Match_Labeler_Colab.ipynb` | Match frames/images + text prompts for OWLv2 few-shot labeling; outputs YOLO-format labels/exports that feed detector dataset zips |
+
 ---
 
 ## Table of contents
