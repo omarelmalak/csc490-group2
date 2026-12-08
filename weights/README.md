@@ -7,7 +7,11 @@ the `.pt` / `.pth` files themselves cannot hold source comments.)
 |------|------|---------|
 | `logo_detector.pt` | 1-class YOLOv8 logo detector (`nc=1`, label `logo`) | `run_pipeline.sh`, `render_detect_classify_presence.py` |
 | `player_detector.pt` | Player YOLO for containment (Roboflow `soccer-iqjx5` v2) | same |
-| `logo_classifier.pth` | logo_classifier (ResNet-50) (~4903 classes, temperature + other-class) | same |
+| `logo_classifier.pth` | logo_classifier (ResNet-50; large brand vocab, temperature + other-class) | same |
+| `logo_detector_9_datasets.pt` | Optional 1-class checkpoint from the 9 match-dataset baseline | Swap via `--logo-weights` |
+| `logo_detector_all_datasets.pt` | Optional 1-class checkpoint from the larger merged train set | Swap via `--logo-weights` |
+
+See the root [`README.md`](../README.md) for full pipeline / training docs.
 
 ## Inputs / outputs at inference
 
