@@ -5,7 +5,7 @@ Detect → player containment → logo_classifier → presence scores.
 ```
 .
 ├── scripts/          pipeline runners
-├── notebooks/        Colab logo_detector + logo_classifier training
+├── notebooks/        Colab trainers (1-class detector, oneshot multi-class, classifier, player, OWL)
 ├── weights/          logo YOLO, player YOLO, logo_classifier
 ├── videos/           put match MP4s here (gitignored)
 ├── datasets/         Roboflow zips / train sets (gitignored)
@@ -22,6 +22,7 @@ Detect → player containment → logo_classifier → presence scores.
 | `scripts/match_brands.py` | Wikipedia kit/sponsor scrape → match brand list (inference prior only) |
 | `scripts/train_and_render_brand_logos.py` | Alternate path: train/render **multi-class** brand YOLO (no logo_classifier) |
 | `notebooks/Logo_Detector_Train_Colab.ipynb` | Colab train for 1-class `logo_detector.pt` (incremental datasets + metric tracking) |
+| `notebooks/OneShot_MultiClass_Detector_Colab.ipynb` | Colab one-shot multi-class YOLO (detect + brand classify) with localization vs classification metrics |
 | `notebooks/Logo_Classifier_Train_Colab.ipynb` | Colab train for logo_classifier only (`logo_classifier.pth`; no YOLO/detector) |
 | `notebooks/Player_Detector_Train_Colab.ipynb` | Colab train for `player_detector.pt` on Roboflow `soccer-iqjx5` v2 |
 | `notebooks/OWL_Match_Labeler_Colab.ipynb` | Per-match OWLv2 few-shot labeling → YOLO export for detector data |

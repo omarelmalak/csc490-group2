@@ -17,5 +17,6 @@ the `.pt` / `.pth` files themselves cannot hold source comments.)
 ## Retrain
 
 - **Logo detector:** `notebooks/Logo_Detector_Train_Colab.ipynb` → replace `logo_detector.pt` with new `best.pt`.
+- **One-shot multi-class:** `notebooks/OneShot_MultiClass_Detector_Colab.ipynb` → alternate detect+classify YOLO (not used by the default presence pipeline).
 - **Player detector:** `notebooks/Player_Detector_Train_Colab.ipynb` → replace `player_detector.pt` with new `best.pt`.
 - **logo_classifier:** `notebooks/Logo_Classifier_Train_Colab.ipynb` → replace `logo_classifier.pth`.
