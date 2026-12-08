@@ -28,13 +28,14 @@ Branch intended for use: **`final`**.
 4. [Setup](#setup)
 5. [Run the pipeline (inference)](#run-the-pipeline-inference)
 6. [Weights](#weights)
-7. [Training (Colab notebooks)](#training-colab-notebooks)
-8. [Alternate: one-shot multi-class YOLO](#alternate-one-shot-multi-class-yolo)
-9. [Match-brand restriction (Wikipedia)](#match-brand-restriction-wikipedia)
-10. [Presence score](#presence-score)
-11. [Outputs explained](#outputs-explained)
-12. [Scripts reference](#scripts-reference)
-13. [Git / LFS notes](#git--lfs-notes)
+7. [Results gallery](#results-gallery)
+8. [Training (Colab notebooks)](#training-colab-notebooks)
+9. [Alternate: one-shot multi-class YOLO](#alternate-one-shot-multi-class-yolo)
+10. [Match-brand restriction (Wikipedia)](#match-brand-restriction-wikipedia)
+11. [Presence score](#presence-score)
+12. [Outputs explained](#outputs-explained)
+13. [Scripts reference](#scripts-reference)
+14. [Git / LFS notes](#git--lfs-notes)
 
 ---
 
@@ -98,6 +99,10 @@ csc490-group2/
 │   ├── logo_classifier.pth
 │   └── README.md
 │
+├── results/                  ← tracked training / eval figures (see Results gallery)
+│   ├── custom-pipeline/      # 1-class detector (+ classifier placeholder)
+│   └── one-shot-detector-classifier/
+│
 ├── videos/                   ← put match MP4s here (contents gitignored)
 │   └── .gitkeep
 ├── datasets/                 ← Roboflow YOLO zips / train data (contents gitignored)
@@ -125,6 +130,7 @@ These directories ship with only a `.gitkeep` so Git keeps the folder. Their *co
 | **`videos/`** | Match broadcast MP4s (e.g. `athletico_real_2023.mp4`) | You / data collection |
 | **`datasets/`** | Roboflow YOLOv8 `.zip` exports for training detectors | Roboflow / OWL export |
 | **`outputs/`** | Pipeline renders, presence charts/CSVs, optional Ultralytics train runs | `run_pipeline.sh`, scripts, local YOLO train |
+| **`results/custom-pipeline/classifier/`** | Placeholder for logo_classifier training charts (empty for now) | `Logo_Classifier_Train_Colab.ipynb` |
 
 `run_pipeline.sh` looks for `videos/athletico_real_2023.mp4` by default. If that file is missing it may fall back to a machine-specific `local-data/...` path; for portability, always copy the MP4 into `videos/`.
 
@@ -224,6 +230,50 @@ Documented in detail in [`weights/README.md`](weights/README.md). Summary:
 | `weights/logo_detector_all_datasets.pt` | Optional 1-class checkpoint trained on the larger merged set | Same |
 
 Retrain → replace the matching file under `weights/` (or pass a custom path on the CLI).
+
+---
+
+## Results gallery
+
+Tracked figures under `results/` (not the same as `outputs/`, which holds per-video pipeline runs and is gitignored).
+
+```
+results/
+├── custom-pipeline/
+│   ├── detector/          # 1-class logo YOLO train/eval figures
+│   └── classifier/        # placeholder for logo_classifier charts
+└── one-shot-detector-classifier/   # multi-class detect+classify figures
+```
+
+### Custom pipeline — logo detector (`results/custom-pipeline/detector/`)
+
+From `Logo_Detector_Train_Colab.ipynb` (1-class `logo` YOLO).
+
+| File | What it shows |
+|------|----------------|
+| [`9-custom-datasets-overview.png`](results/custom-pipeline/detector/9-custom-datasets-overview.png) | Cumulative mAP50 / mAP50-95 / Precision / Recall as the **9 match-dataset baseline** is built up dataset-by-dataset |
+| [`all-datasets-performance-overview.png`](results/custom-pipeline/detector/all-datasets-performance-overview.png) | Same cumulative tracking for the **larger merged “all datasets”** train (includes the big football logo set + match zips) |
+| [`all-datasets-eval-curves.png`](results/custom-pipeline/detector/all-datasets-eval-curves.png) | Consolidated validation curves for the all-datasets model: Precision–Recall, F1–Confidence, Precision–Confidence, Recall–Confidence (mAP50 ≈ 0.80) |
+| [`all-datasets-validation-batch1-preds.jpg`](results/custom-pipeline/detector/all-datasets-validation-batch1-preds.jpg) | Ultralytics val-batch prediction mosaic (batch 1) — ground-truth vs predicted `logo` boxes |
+| [`all-datasets-validation-batch2-preds.jpg`](results/custom-pipeline/detector/all-datasets-validation-batch2-preds.jpg) | Same for validation batch 2 |
+| [`example-validation-prediction-batch0-1.png`](results/custom-pipeline/detector/example-validation-prediction-batch0-1.png) | Single-frame example prediction from val batch 0 |
+| [`example-validation-prediction-batch0-2.png`](results/custom-pipeline/detector/example-validation-prediction-batch0-2.png) | Second single-frame example from val batch 0 |
+| [`example-validation-prediction-batch0-3.png`](results/custom-pipeline/detector/example-validation-prediction-batch0-3.png) | Third single-frame example from val batch 0 |
+
+Corresponding optional checkpoints: `weights/logo_detector_9_datasets.pt`, `weights/logo_detector_all_datasets.pt` (swap in with `--logo-weights`).
+
+### Custom pipeline — classifier (`results/custom-pipeline/classifier/`)
+
+Empty placeholder (`.gitkeep` only). Drop logo_classifier training curves / confusion matrices here when you export them from `Logo_Classifier_Train_Colab.ipynb`.
+
+### One-shot multi-class detector+classifier (`results/one-shot-detector-classifier/`)
+
+From `OneShot_MultiClass_Detector_Colab.ipynb` (single YOLO head that localizes **and** predicts brand class).
+
+| File | What it shows |
+|------|----------------|
+| [`performance-overview.png`](results/one-shot-detector-classifier/performance-overview.png) | Localization vs brand-classification breakdown on the baseline match sets: localization P/R/F1 plus classification accuracy on correctly localized hits |
+| [`eval-curves.png`](results/one-shot-detector-classifier/eval-curves.png) | Multi-class YOLO validation curves (PR / F1 / P / R style overview for the one-shot run) |
 
 ---
 
