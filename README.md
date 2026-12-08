@@ -401,6 +401,7 @@ Each script has a long module docstring with inputs, outputs, and copy-paste exa
 | Pattern | Tracked? | Why |
 |---------|----------|-----|
 | `weights/*.pt`, `weights/logo_classifier.pth` | Yes (`.pth` via LFS) | Needed to run inference out of the box |
+| `results/**` | Yes | Paper / README figures for detector & one-shot eval |
 | `videos/*`, `datasets/*`, `outputs/*` | No (folders kept via `.gitkeep`) | Large / local / regenerable |
 | `*.mp4`, `*.zip` | Ignored globally | Same |
 | `.venv/`, `.idea/`, `runs/` | Ignored | Local tooling |
