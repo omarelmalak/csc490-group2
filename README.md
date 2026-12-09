@@ -301,23 +301,23 @@ Inference-only — does not change training. Pipeline writes `match_brands.json`
 
 **Per detection:**
 
-\[
-\text{presence} = d \times c \times s \times q \times m
-\]
+```text
+presence = d × c × s × q × m
+```
 
 | Symbol | Name | Meaning |
 |--------|------|---------|
-| \(d\) | `det_conf` | Logo YOLO confidence |
-| \(c\) | `cls_conf` | Classifier top-1 (halved if `unknown`) |
-| \(s\) | `size` | Larger boxes weigh more |
-| \(q\) | `clarity` | Laplacian sharpness of crop |
-| \(m\) | `margin` | Top-1 vs top-2 gap |
+| `d` | `det_conf` | Logo YOLO confidence |
+| `c` | `cls_conf` | Classifier top-1 (halved if `unknown`) |
+| `s` | `size` | Larger boxes weigh more |
+| `q` | `clarity` | Laplacian sharpness of crop |
+| `m` | `margin` | Top-1 vs top-2 gap |
 
 **Per brand (chart ranking):**
 
-\[
-\text{presence\_score} = \text{avg\_presence} \times \text{duration\_s}
-\]
+```text
+presence_score = avg_presence × duration_s
+```
 
 - `avg_presence` — mean hit quality  
 - `duration_s` — unique frames with that brand ÷ fps  
