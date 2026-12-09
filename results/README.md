@@ -11,7 +11,7 @@ results/
 ├── custom-pipeline/
 │   ├── detector/                      # 1-class logo YOLO train/eval
 │   ├── classifier/                    # ResNet logo_classifier train/eval
-│   └── example-script-output/         # sample full-pipeline artifacts (no large MP4 in git)
+│   └── example-script-output/         # sample full-pipeline artifacts (+ LFS MP4)
 └── one-shot-detector-classifier/      # multi-class detect+classify experiment
 ```
 
@@ -31,8 +31,9 @@ From `notebooks/Logo_Detector_Train_Colab.ipynb` (class remapped to `logo`).
 | [`example-validation-prediction-batch0-1.png`](custom-pipeline/detector/example-validation-prediction-batch0-1.png) | Single-frame val example |
 | [`example-validation-prediction-batch0-2.png`](custom-pipeline/detector/example-validation-prediction-batch0-2.png) | Single-frame val example |
 | [`example-validation-prediction-batch0-3.png`](custom-pipeline/detector/example-validation-prediction-batch0-3.png) | Single-frame val example |
+| [`example-detector-with-player-boxes.jpg`](custom-pipeline/detector/example-detector-with-player-boxes.jpg) | Qualitative broadcast frame: **player** boxes + **logo** boxes (shows containment context before classify/presence) |
 
-Matching weights: `weights/logo_detector_9_datasets.pt`, `weights/logo_detector_all_datasets.pt`.
+Matching weights: `weights/logo_detector_9_datasets.pt`, `weights/logo_detector_all_datasets.pt`, `weights/player_detector.pt`.
 
 ---
 
@@ -70,8 +71,9 @@ Artifacts from a full presence-pipeline run on `athletico_real_2023.mp4` (minute
 | [`hits.csv`](custom-pipeline/example-script-output/hits.csv) | Per-detection rows |
 | [`match_brands.json`](custom-pipeline/example-script-output/match_brands.json) | Scraped / mapped match brands |
 | [`README_presence.txt`](custom-pipeline/example-script-output/README_presence.txt) | Human-readable run summary |
+| [`athletico_real_2023_0_30min_pipeline.mp4`](custom-pipeline/example-script-output/athletico_real_2023_0_30min_pipeline.mp4) | Annotated 0–30 min render (logo boxes + presence); tracked via **Git LFS** (`git lfs pull`) |
 
-The annotated **MP4** may sit in this folder locally but is **gitignored** (`*.mp4`). Re-run `./run_pipeline.sh --video ...` to regenerate video under `outputs/<stem>_pipeline_presence/`.
+Other MP4s remain gitignored. Re-run `./run_pipeline.sh --video ...` to regenerate under `outputs/<stem>_pipeline_presence/`.
 
 ---
 
@@ -83,3 +85,4 @@ From `notebooks/OneShot_MultiClass_Detector_Colab.ipynb` (single YOLO head: dete
 |------|----------------|
 | [`performance-overview.png`](one-shot-detector-classifier/performance-overview.png) | Localization P/R/F1 vs brand-classification accuracy on localized hits |
 | [`eval-curves.png`](one-shot-detector-classifier/eval-curves.png) | Multi-class validation curves overview |
+| [`noisy-one-shot-example.jpg`](one-shot-detector-classifier/noisy-one-shot-example.jpg) | Qualitative failure mode: crowded tunnel frame with many overlapping multi-class brand boxes (noisy one-shot vs cleaner detect→classify path) |
