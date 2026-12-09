@@ -15,8 +15,6 @@
 [![YOLOv8](https://img.shields.io/badge/Detector-YOLOv8-00FFFF?style=for-the-badge&logo=ultralytics&logoColor=black)](notebooks/Logo_Detector_Train_Colab.ipynb)
 &nbsp;
 [![ResNet](https://img.shields.io/badge/Classifier-ResNet--50-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)](notebooks/Logo_Classifier_Train_Colab.ipynb)
-&nbsp;
-[![Branch](https://img.shields.io/badge/Branch-main-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/omarelmalak/csc490-group2)
 
 <br>
 
