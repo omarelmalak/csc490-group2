@@ -9,11 +9,20 @@ This is **not** `outputs/` (gitignored per-video renders). Put durable paper/REA
 results/
 ├── README.md                          ← this file
 ├── custom-pipeline/
+│   ├── example-final-output-presence.jpg  # README cover — logo + presence overlay
 │   ├── detector/                      # 1-class logo YOLO train/eval
 │   ├── classifier/                    # ResNet logo_classifier train/eval
 │   └── example-script-output/         # sample full-pipeline artifacts (+ LFS MP4)
 └── one-shot-detector-classifier/      # multi-class detect+classify experiment
 ```
+
+---
+
+## Final output cover (`custom-pipeline/`)
+
+| File | What it shows |
+|------|----------------|
+| [`example-final-output-presence.jpg`](custom-pipeline/example-final-output-presence.jpg) | Example **finished pipeline** frame: logo-only boxes labeled `brand \| presence X.XX` (letterboxed bars cropped). Used as the README hero image. |
 
 ---
 

@@ -4,7 +4,7 @@
 
 **Detect → contain → classify → presence** on soccer broadcast video
 
-<img src="results/custom-pipeline/detector/example-detector-with-player-boxes.jpg" alt="Player + logo detection on a broadcast frame" width="920">
+<img src="results/custom-pipeline/example-final-output-presence.jpg" alt="Final pipeline output — logo boxes with brand and presence scores" width="920">
 
 <br>
 
@@ -69,6 +69,10 @@ Default branch: **`main`** (same tip as `final`).
 ---
 
 ## Screenshots
+
+### Final pipeline output (logo boxes + presence)
+
+![Final output with brand and presence labels](results/custom-pipeline/example-final-output-presence.jpg)
 
 ### Player + logo detection (containment context)
 
