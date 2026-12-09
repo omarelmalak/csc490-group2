@@ -49,7 +49,7 @@ Put downloaded Roboflow YOLOv8 zips into the matching subfolder, then upload the
 | `Real Madrid vs Atletico Madrid 1.zip` | Match-specific |
 | `Real Madrid vs Atletico Madrid 2.zip` | Match-specific |
 | `Real Sociedad vs Real Madrid.v2i.yolov8.zip` | Match-specific |
-| `logo detector for football.v1i.yolov8.zip` | Larger football-logo set used with the match baseline / all-datasets merges |
+| `Z.zip` | Larger football-logo Roboflow export (formerly titled like “logo detector for football”); used in all-datasets merges |
 
 Exact versions, image counts, and Roboflow project links → **tracking spreadsheet** above.
 
