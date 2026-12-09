@@ -32,9 +32,19 @@ Default match demo **Atlético vs Real Madrid 2023**
 
 CSC 490 · Jersey logo presence scoring
 &nbsp;·&nbsp;
+`csc490-group2`
+
+<br>
+
+**Contributors**
+&nbsp;·&nbsp;
 [@omarelmalak](https://github.com/omarelmalak)
 &nbsp;·&nbsp;
-`csc490-group2`
+[@willejiang](https://github.com/willejiang)
+&nbsp;·&nbsp;
+[@Zakir-Muhammad](https://github.com/Zakir-Muhammad)
+&nbsp;·&nbsp;
+[@HarisFaisal123](https://github.com/HarisFaisal123)
 
 </div>
 
