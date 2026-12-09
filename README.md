@@ -120,20 +120,79 @@ Canonical log of dataset construction + Roboflow exports. Local zip layout: [`da
 
 ## Table of contents
 
-1. [How it works](#how-it-works)
-2. [Repository layout](#repository-layout)
-3. [What the empty folders are for](#what-the-empty-folders-are-for)
-4. [Setup](#setup)
-5. [Run the pipeline (inference)](#run-the-pipeline-inference)
-6. [Weights](#weights)
-7. [Results gallery](#results-gallery)
-8. [Training (Colab notebooks)](#training-colab-notebooks)
-9. [Alternate: one-shot multi-class YOLO](#alternate-one-shot-multi-class-yolo)
-10. [Match-brand restriction (Wikipedia)](#match-brand-restriction-wikipedia)
-11. [Presence score](#presence-score)
-12. [Outputs explained](#outputs-explained)
-13. [Scripts reference](#scripts-reference)
-14. [Git / LFS notes](#git--lfs-notes)
+1. [From input video to output](#from-input-video-to-output)
+2. [How it works](#how-it-works)
+3. [Repository layout](#repository-layout)
+4. [What the empty folders are for](#what-the-empty-folders-are-for)
+5. [Setup](#setup)
+6. [Run the pipeline (inference)](#run-the-pipeline-inference)
+7. [Weights](#weights)
+8. [Results gallery](#results-gallery)
+9. [Training (Colab notebooks)](#training-colab-notebooks)
+10. [Alternate: one-shot multi-class YOLO](#alternate-one-shot-multi-class-yolo)
+11. [Match-brand restriction (Wikipedia)](#match-brand-restriction-wikipedia)
+12. [Presence score](#presence-score)
+13. [Outputs explained](#outputs-explained)
+14. [Scripts reference](#scripts-reference)
+15. [Git / LFS notes](#git--lfs-notes)
+
+---
+
+## From input video to output
+
+There are **two** video paths in this repo. One builds training data; the other runs the finished presence pipeline.
+
+### A) Build detector data (video → close-ups → labels → YOLO zip)
+
+Lives in [`notebooks/OWL_Match_Labeler_Colab.ipynb`](notebooks/OWL_Match_Labeler_Colab.ipynb). Yes — the **frame extractor with the grass heuristic** is here (same rule as the older `frame_extractor.py` from data collection).
+
+```text
+match MP4
+  → sample frames on a time interval (e.g. every N seconds in a minute window)
+  → green-ratio heuristic (HSV grass mask)
+        green_ratio > GREEN_RATIO_WIDE (default 0.40)  → wide_shots/   (skipped for labeling)
+        otherwise                                       → close_ups/    (kept)
+  → zip close_ups/
+  → few-shot examples (examples.txt — click boxes on a few brands)
+  → OWLv2 labels remaining close-ups
+  → review / tune score cutoffs
+  → export YOLO dataset → upload to Roboflow as datasets/custom-matches/*.zip
+  → train 1-class logo detector in Logo_Detector_Train_Colab
+```
+
+**Heuristic (exactly):** for each sampled frame, convert BGR→HSV, count pixels in a green HSV range, divide by frame area → `green_ratio`. High green fraction ≈ far / wide pitch shot (little jersey detail) → discard. Lower green ≈ closer camera / more players → keep for OWL.
+
+Settings in the notebook include `VIDEO_FILE`, `GREEN_RATIO_WIDE`, sample interval, start/duration minutes, and `FORCE_REEXTRACT`.
+
+Then train classifiers / players as needed → drop weights into `weights/`.
+
+### B) Run presence scoring (video → annotated MP4 + charts)
+
+Once weights exist, use the local wrapper (no OWL / no frame extractor):
+
+```text
+videos/<match>.mp4
+  → ./run_pipeline.sh --video ... [--clubs ... --match-season ...]
+  → per frame:
+        player YOLO → logo YOLO → containment + filters (--skip-wide uses the same green-ratio idea)
+        → ResNet logo_classifier (optional Wikipedia brand mask)
+        → presence per box; accumulate duration-aware brand scores
+  → outputs/<stem>_pipeline_presence/
+        *_pipeline.mp4
+        presence_scores_chart.jpg
+        timing_steps_chart.jpg
+        presence_by_brand.csv / hits.csv / timing_*.{csv,json} / ...
+```
+
+`--skip-wide` at inference is the **same grass idea** as the OWL extractor (drop high-`green_ratio` frames), but it only skips processing for that frame in the presence video — it does not write a `close_ups/` dataset.
+
+**Minimal inference command:**
+
+```bash
+./run_pipeline.sh --video videos/athletico_real_2023.mp4 \
+  --clubs "Atlético Madrid" "Real Madrid CF" \
+  --match-season 2023-24
+```
 
 ---
 
