@@ -20,4 +20,5 @@ outputs/*
 # Ultralytics / scratch
 runs/
 *.mp4
+!results/custom-pipeline/example-script-output/*.mp4
 *.zip
