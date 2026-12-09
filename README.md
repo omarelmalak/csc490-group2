@@ -1,38 +1,112 @@
-# Jersey logo pipeline
+<div align="center">
 
-End-to-end system for soccer broadcast video: find logos on players, name the brand, and score how strongly each brand appears (quality × on-screen duration).
+# Jersey Logo Pipeline
 
-**Default path (what you usually run):**
+**Detect → contain → classify → presence** on soccer broadcast video
 
-```
+<img src="results/custom-pipeline/detector/example-detector-with-player-boxes.jpg" alt="Player + logo detection on a broadcast frame" width="920">
+
+<br>
+
+[![Dataset Sheet](https://img.shields.io/badge/Open-Dataset%20%26%20Roboflow%20Sheet-34A853?style=for-the-badge&logo=google-sheets&logoColor=white)](https://docs.google.com/spreadsheets/d/1aFTflmiIrB43JPFam8_wSHL7xt5BLDmXt1YirBrDbgg/edit?usp=sharing)
+&nbsp;
+[![Results Gallery](https://img.shields.io/badge/Results-Gallery-0A66C2?style=for-the-badge)](results/README.md)
+&nbsp;
+[![YOLOv8](https://img.shields.io/badge/Detector-YOLOv8-00FFFF?style=for-the-badge&logo=ultralytics&logoColor=black)](notebooks/Logo_Detector_Train_Colab.ipynb)
+&nbsp;
+[![ResNet](https://img.shields.io/badge/Classifier-ResNet--50-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)](notebooks/Logo_Classifier_Train_Colab.ipynb)
+&nbsp;
+[![Branch](https://img.shields.io/badge/Branch-main-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/omarelmalak/csc490-group2)
+
+<br>
+
+[▶ Example 0–30 min render (LFS)](results/custom-pipeline/example-script-output/athletico_real_2023_0_30min_pipeline.mp4)
+&nbsp;·&nbsp;
+[Datasets README](datasets/README.md)
+&nbsp;·&nbsp;
+[Weights README](weights/README.md)
+&nbsp;·&nbsp;
+Default match demo **Atlético vs Real Madrid 2023**
+
+<br>
+
+CSC 490 · Jersey logo presence scoring
+&nbsp;·&nbsp;
+[@omarelmalak](https://github.com/omarelmalak)
+&nbsp;·&nbsp;
+`csc490-group2`
+
+</div>
+
+---
+
+End-to-end system for soccer broadcast video: find logos on players, name the brand, and score how strongly each brand appears (**quality × on-screen duration**).
+
+```text
 match video
   → player YOLO          (where are the players?)
-  → 1-class logo YOLO    (where are logos? class = "logo" only)
-  → containment filter   (keep logos that sit on a player)
-  → logo_classifier      (ResNet-50 brand ID on each crop)
+  → 1-class logo YOLO    (logos only — class = "logo")
+  → containment filter   (keep logos on players)
+  → logo_classifier      (ResNet-50 brand ID)
   → presence scores      (per hit + duration-aware brand aggregates)
-  → annotated MP4 + charts/CSVs + step timings
+  → annotated MP4 + charts / CSVs / step timings
 ```
 
-Overlay on the output video: **logo boxes only**, labeled with brand + presence (no player boxes).
+Output overlay: **logo boxes only**, labeled `brand | presence X.XX` (no player boxes drawn).
 
-There is also an **alternate one-shot path**: a single multi-class YOLO that both localizes and names the brand (no ResNet). Useful for experiments; the presence pipeline above is the main product path.
+Alternate experiment path: a **one-shot multi-class YOLO** that detects and names brands in one head (no ResNet). The split pipeline above is the main product path.
 
-Branch intended for use: **`final`**.
+Default branch: **`main`** (same tip as `final`).
 
-## Dataset inputs by Colab notebook (quick reference)
+---
+
+## Screenshots
+
+### Player + logo detection (containment context)
+
+![Player and logo boxes](results/custom-pipeline/detector/example-detector-with-player-boxes.jpg)
+
+### Presence + timing (example 0–30 min run)
+
+| Duration-aware presence | Step timings (ms / frame) |
+| --- | --- |
+| ![Presence chart](results/custom-pipeline/example-script-output/presence_scores_chart.jpg) | ![Timing chart](results/custom-pipeline/example-script-output/timing_steps_chart.jpg) |
+
+### Detector training
+
+| 9-dataset cumulative | All-datasets cumulative | Eval curves |
+| --- | --- | --- |
+| ![9 datasets](results/custom-pipeline/detector/9-custom-datasets-overview.png) | ![All datasets](results/custom-pipeline/detector/all-datasets-performance-overview.png) | ![Curves](results/custom-pipeline/detector/all-datasets-eval-curves.png) |
+
+### Classifier training
+
+| 20-epoch evals | Classified crops | Per-class distributions |
+| --- | --- | --- |
+| ![Evals](results/custom-pipeline/classifier/20-epoch-training-evals.jpeg) | ![Examples](results/custom-pipeline/classifier/classified-examples.jpeg) | ![Distributions](results/custom-pipeline/classifier/9-datasets-per-class-distributions.jpeg) |
+
+### One-shot multi-class (contrast)
+
+| Metrics overview | Noisy crowded-frame example |
+| --- | --- |
+| ![One-shot metrics](results/one-shot-detector-classifier/performance-overview.png) | ![Noisy one-shot](results/one-shot-detector-classifier/noisy-one-shot-example.jpg) |
+
+Full file index: [`results/README.md`](results/README.md).
+
+---
+
+## Dataset inputs by Colab notebook
 
 [![Dataset & Roboflow Tracking Sheet](https://img.shields.io/badge/Open-Dataset%20%26%20Roboflow%20Tracking%20Sheet-34A853?style=for-the-badge&logo=google-sheets&logoColor=white)](https://docs.google.com/spreadsheets/d/1aFTflmiIrB43JPFam8_wSHL7xt5BLDmXt1YirBrDbgg/edit?usp=sharing)
 
-This sheet is the canonical record of dataset construction and Roboflow exports used across runs. Folder layout for local zips: [`datasets/README.md`](datasets/README.md).
+Canonical log of dataset construction + Roboflow exports. Local zip layout: [`datasets/README.md`](datasets/README.md).
 
 | Notebook | Primary dataset input(s) |
 |----------|---------------------------|
-| `notebooks/Logo_Detector_Train_Colab.ipynb` | Roboflow YOLOv8 `.zip` logo datasets (`datasets/custom-matches/` ± `pre-existing-logos/`), remapped to single class `logo` |
-| `notebooks/Logo_Classifier_Train_Colab.ipynb` | Brand logo classification image dataset (full class vocabulary) for ResNet training |
-| `notebooks/Player_Detector_Train_Colab.ipynb` | Roboflow `soccer-iqjx5` v2 player dataset (YOLOv8 format) |
-| `notebooks/OneShot_MultiClass_Detector_Colab.ipynb` | Multi-class Roboflow YOLOv8 `.zip` datasets that keep brand class names |
-| `notebooks/OWL_Match_Labeler_Colab.ipynb` | Match frames + text prompts for OWLv2 few-shot labeling → YOLO exports into `custom-matches/` |
+| [`Logo_Detector_Train_Colab.ipynb`](notebooks/Logo_Detector_Train_Colab.ipynb) | `datasets/custom-matches/` ± `pre-existing-logos/` → remapped to `logo` |
+| [`Logo_Classifier_Train_Colab.ipynb`](notebooks/Logo_Classifier_Train_Colab.ipynb) | Brand classification image set (full vocab) → ResNet |
+| [`Player_Detector_Train_Colab.ipynb`](notebooks/Player_Detector_Train_Colab.ipynb) | Roboflow `soccer-iqjx5` v2 |
+| [`OneShot_MultiClass_Detector_Colab.ipynb`](notebooks/OneShot_MultiClass_Detector_Colab.ipynb) | Multi-class Roboflow zips (keep brand names) |
+| [`OWL_Match_Labeler_Colab.ipynb`](notebooks/OWL_Match_Labeler_Colab.ipynb) | Match frames + prompts → YOLO exports into `custom-matches/` |
 
 ---
 
@@ -88,7 +162,7 @@ Per-hit presence, then per-brand **quality × duration** chart. Every frame also
 
 ## Repository layout
 
-```
+```text
 csc490-group2/
 ├── README.md
 ├── run_pipeline.sh           ← --video → outputs/<stem>_pipeline_presence/
@@ -130,13 +204,13 @@ csc490-group2/
 
 ```bash
 cd csc490-group2
+git checkout main
+git lfs pull
 python3 -m venv .venv
 source .venv/bin/activate
 pip install --upgrade pip
 pip install torch torchvision ultralytics opencv-python pillow numpy pandas pyyaml requests
 ```
-
-Clone notes: checkout **`final`**, then `git lfs pull` for `*.pth` classifiers.
 
 ---
 
@@ -150,7 +224,7 @@ cp /path/to/some_match.mp4 videos/
 ./run_pipeline.sh --video videos/some_match.mp4
 ```
 
-Defaults from the wrapper: `logo_detector_9_datasets.pt`, `player_detector.pt`, `logo_classifier_final.pth`, minutes **0–30**, `--skip-wide`, out-dir `outputs/<stem>_pipeline_presence/`.
+Defaults: `logo_detector_9_datasets.pt`, `player_detector.pt`, `logo_classifier_final.pth`, minutes **0–30**, `--skip-wide`, out-dir `outputs/<stem>_pipeline_presence/`.
 
 ### With Wikipedia match-brand subset
 
@@ -160,7 +234,7 @@ Defaults from the wrapper: `logo_detector_9_datasets.pt`, `player_detector.pt`, 
   --match-season 2023-24
 ```
 
-`--clubs` must be English Wikipedia page titles. Do **not** pass `--extra-brands` unless you intentionally want overlays (e.g. EA Sports) beyond the kit table.
+`--clubs` must be English Wikipedia page titles. Skip `--extra-brands` unless you intentionally want overlays beyond the kit table.
 
 ### Direct Python
 
@@ -206,56 +280,26 @@ See [`weights/README.md`](weights/README.md).
 
 Full file-by-file index: [`results/README.md`](results/README.md).
 
-```
+```text
 results/
 ├── custom-pipeline/
-│   ├── detector/                 # 1-class YOLO train/eval curves + val preds
-│   ├── classifier/               # ResNet train/eval + example classifications
-│   └── example-script-output/    # sample 0–30 min presence + timing artifacts
+│   ├── detector/                 # 1-class YOLO train/eval + val preds
+│   ├── classifier/               # ResNet train/eval + example crops
+│   └── example-script-output/    # sample 0–30 min presence + timing (+ LFS MP4)
 └── one-shot-detector-classifier/ # multi-class detect+classify metrics
 ```
 
-### Detector highlights
-
-| File | What |
-|------|------|
-| [`9-custom-datasets-overview.png`](results/custom-pipeline/detector/9-custom-datasets-overview.png) | Cumulative metrics — 9 match datasets |
-| [`all-datasets-performance-overview.png`](results/custom-pipeline/detector/all-datasets-performance-overview.png) | Cumulative metrics — all datasets |
-| [`all-datasets-eval-curves.png`](results/custom-pipeline/detector/all-datasets-eval-curves.png) | PR / F1 / P / R curves |
-| Val-batch / example prediction images | Qualitative logo boxes |
-| [`example-detector-with-player-boxes.jpg`](results/custom-pipeline/detector/example-detector-with-player-boxes.jpg) | Player + logo boxes (containment context) |
-
-### Classifier highlights
-
-| File | What |
-|------|------|
-| [`20-epoch-training-evals.jpeg`](results/custom-pipeline/classifier/20-epoch-training-evals.jpeg) | ~20-epoch eval curves |
-| [`20-epoch-training-result.jpeg`](results/custom-pipeline/classifier/20-epoch-training-result.jpeg) | Training result snapshot |
-| [`9-datasets-and-kaggle-aggregate-per-class.jpeg`](results/custom-pipeline/classifier/9-datasets-and-kaggle-aggregate-per-class.jpeg) | Aggregate per-class view |
-| [`9-datasets-per-class-distributions.jpeg`](results/custom-pipeline/classifier/9-datasets-per-class-distributions.jpeg) | Per-class distributions |
-| [`classified-examples.jpeg`](results/custom-pipeline/classifier/classified-examples.jpeg) | Example classified crops |
-
-### Example full-pipeline run
-
-[`results/custom-pipeline/example-script-output/`](results/custom-pipeline/example-script-output/) — Atlético vs Real Madrid 2023 sample (charts, CSVs, timings; **MP4 gitignored**).
-
-### One-shot
-
-| File | What |
-|------|------|
-| [`performance-overview.png`](results/one-shot-detector-classifier/performance-overview.png) | Localization vs classification breakdown |
-| [`eval-curves.png`](results/one-shot-detector-classifier/eval-curves.png) | Multi-class curves |
-| [`noisy-one-shot-example.jpg`](results/one-shot-detector-classifier/noisy-one-shot-example.jpg) | Crowded frame with overlapping multi-class boxes |
+Example full-pipeline artifacts: [`results/custom-pipeline/example-script-output/`](results/custom-pipeline/example-script-output/) (Atlético vs Real Madrid 2023). Pull the annotated MP4 with `git lfs pull`.
 
 ---
 
 ## Training (Colab notebooks)
 
-Open any notebook from `final` on Colab (GPU T4). Each has an Open-in-Colab badge.
+Open any notebook from `main` on Colab (GPU T4). Each notebook has an Open-in-Colab badge.
 
 | Notebook | Trains / does | Bring back |
 |----------|---------------|------------|
-| [`Logo_Detector_Train_Colab.ipynb`](notebooks/Logo_Detector_Train_Colab.ipynb) | 1-class `logo` YOLO | `best.pt` → `logo_detector_9_datasets.pt` / `all` / legacy |
+| [`Logo_Detector_Train_Colab.ipynb`](notebooks/Logo_Detector_Train_Colab.ipynb) | 1-class `logo` YOLO | `best.pt` → `logo_detector_9_datasets.pt` / `all` |
 | [`Logo_Classifier_Train_Colab.ipynb`](notebooks/Logo_Classifier_Train_Colab.ipynb) | ResNet classifier | `logo_classifier_final.pth` |
 | [`Player_Detector_Train_Colab.ipynb`](notebooks/Player_Detector_Train_Colab.ipynb) | Player YOLO | `player_detector.pt` |
 | [`OneShot_MultiClass_Detector_Colab.ipynb`](notebooks/OneShot_MultiClass_Detector_Colab.ipynb) | Multi-class YOLO | Alternate `best.pt` |
@@ -359,23 +403,25 @@ Directory: `outputs/<video_stem>_pipeline_presence/`
 | Pattern | Tracked? | Why |
 |---------|----------|-----|
 | `weights/*.pt`, `weights/*.pth` | Yes (`.pth` via LFS) | Inference out of the box |
-| `results/**` (except `*.mp4`) | Yes | Figures + example CSVs/charts |
+| `results/**` | Yes (example MP4 via LFS) | Figures + sample run |
 | `datasets/README.md` + folder placeholders | Yes | Index; zips ignored |
-| `videos/*`, `datasets/**/*.zip`, `outputs/*`, `*.mp4` | No | Large / local |
+| `videos/*`, `datasets/**/*.zip`, `outputs/*`, most `*.mp4` | No | Large / local |
 
 ```bash
-git checkout final
+git checkout main
 git pull
 git lfs pull
 ```
+
+Old pre-cleanup `main` history (if needed): branch `archive/messy-pre-final-main`.
 
 ---
 
 ## Suggested workflow (from zero)
 
-1. Clone `final`, venv, deps, `git lfs pull`.
+1. Clone `main`, venv, deps, `git lfs pull`.
 2. Copy a match MP4 into `videos/`.
-3. Confirm default weights: `logo_detector_9_datasets.pt`, `player_detector.pt`, `logo_classifier_final.pth`.
+3. Confirm defaults: `logo_detector_9_datasets.pt`, `player_detector.pt`, `logo_classifier_final.pth`.
 4. `./run_pipeline.sh --video videos/<match>.mp4 --clubs "Club A" "Club B" --match-season 2023-24`
 5. Inspect `outputs/<match>_pipeline_presence/` (charts, timings, video).
 6. Retrain via Colab as needed; drop new weights under `weights/`; re-run.
