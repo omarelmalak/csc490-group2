@@ -223,6 +223,7 @@ results/
 | [`all-datasets-performance-overview.png`](results/custom-pipeline/detector/all-datasets-performance-overview.png) | Cumulative metrics — all datasets |
 | [`all-datasets-eval-curves.png`](results/custom-pipeline/detector/all-datasets-eval-curves.png) | PR / F1 / P / R curves |
 | Val-batch / example prediction images | Qualitative logo boxes |
+| [`example-detector-with-player-boxes.jpg`](results/custom-pipeline/detector/example-detector-with-player-boxes.jpg) | Player + logo boxes (containment context) |
 
 ### Classifier highlights
 
@@ -244,6 +245,7 @@ results/
 |------|------|
 | [`performance-overview.png`](results/one-shot-detector-classifier/performance-overview.png) | Localization vs classification breakdown |
 | [`eval-curves.png`](results/one-shot-detector-classifier/eval-curves.png) | Multi-class curves |
+| [`noisy-one-shot-example.jpg`](results/one-shot-detector-classifier/noisy-one-shot-example.jpg) | Crowded frame with overlapping multi-class boxes |
 
 ---
 
