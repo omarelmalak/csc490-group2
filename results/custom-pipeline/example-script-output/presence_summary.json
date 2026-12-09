@@ -1,0 +1,178 @@
+{
+  "video": "/Users/oelmalak.22/Desktop/csc490/csc490-group2/videos/athletico_real_2023.mp4",
+  "logo_weights": "/Users/oelmalak.22/Desktop/csc490/csc490-group2/weights/logo_detector_9_datasets.pt",
+  "player_weights": "/Users/oelmalak.22/Desktop/csc490/csc490-group2/weights/player_detector.pt",
+  "logo_classifier_weights": "/Users/oelmalak.22/Desktop/csc490/csc490-group2/weights/logo_classifier_final.pth",
+  "match_brands": [
+    {
+      "brand": "Nike",
+      "role": "kit",
+      "source": "wiki:Atl\u00e9tico Madrid"
+    },
+    {
+      "brand": "Riyadh Air",
+      "role": "shirt",
+      "source": "wiki:Atl\u00e9tico Madrid"
+    },
+    {
+      "brand": "Ria Money Transfer",
+      "role": "shirt_back",
+      "source": "wiki:Atl\u00e9tico Madrid"
+    },
+    {
+      "brand": "Hyundai",
+      "role": "sleeve",
+      "source": "wiki:Atl\u00e9tico Madrid"
+    },
+    {
+      "brand": "Adidas",
+      "role": "kit",
+      "source": "wiki:Real Madrid CF"
+    },
+    {
+      "brand": "Emirates",
+      "role": "shirt",
+      "source": "wiki:Real Madrid CF"
+    }
+  ],
+  "match_brand_class_mapping": {
+    "Nike": "nike",
+    "Riyadh Air": "riyadh_air",
+    "Ria Money Transfer": "ria_money_transfer",
+    "Hyundai": "hyundai",
+    "Adidas": "adidas",
+    "Emirates": "emirates"
+  },
+  "restricted_class_ids": [
+    66,
+    1570,
+    2144,
+    3236,
+    3830,
+    3859
+  ],
+  "out_video": "/Users/oelmalak.22/Desktop/csc490/csc490-group2/outputs/atletico_pipeline_presence/athletico_real_2023_0_30min_pipeline.mp4",
+  "frames_written": 45000,
+  "frames_with_brand_box": 6907,
+  "total_hits": 14848,
+  "timing": {
+    "frames_timed": 45000,
+    "wall_seconds": 515.5406966669834,
+    "fps_effective": 87.28699846768454,
+    "per_step": {
+      "ms_player_detect": {
+        "mean_ms": 3.2595991555555557,
+        "p50_ms": 0.0,
+        "p95_ms": 10.869,
+        "max_ms": 443.008
+      },
+      "ms_logo_detect": {
+        "mean_ms": 2.895522222222222,
+        "p50_ms": 0.0,
+        "p95_ms": 9.576,
+        "max_ms": 167.922
+      },
+      "ms_filtration": {
+        "mean_ms": 0.6735002,
+        "p50_ms": 0.387,
+        "p95_ms": 2.1820499999999954,
+        "max_ms": 68.821
+      },
+      "ms_logo_classify": {
+        "mean_ms": 1.6332010666666665,
+        "p50_ms": 0.0,
+        "p95_ms": 10.497,
+        "max_ms": 357.824
+      },
+      "ms_presence_score": {
+        "mean_ms": 1.317914377777778,
+        "p50_ms": 0.0,
+        "p95_ms": 7.259049999999996,
+        "max_ms": 144.141
+      },
+      "ms_frame_e2e": {
+        "mean_ms": 10.049816088888889,
+        "p50_ms": 0.444,
+        "p95_ms": 39.90519999999999,
+        "max_ms": 740.208
+      }
+    }
+  },
+  "presence_formula": "presence = det_conf * cls_conf * size * clarity * margin; size=clip(sqrt(area_frac/0.015),0.1,1); clarity=clip(laplacian/250,0.1,1); margin=clip((p1-p2)/0.3,0.1,1)",
+  "overall_avg_presence_supported_brands": 0.34500834562595556,
+  "overall_hit_weighted_presence": 0.36971642745140393,
+  "supported_brand_count": 6,
+  "brands": [
+    {
+      "brand": "emirates",
+      "count": 3010,
+      "frames_present": 1802,
+      "duration_s": 72.08,
+      "duration_frac": 0.040044444444444445,
+      "avg_presence": 0.5671233173180824,
+      "presence_score": 40.87824871228738,
+      "total_presence": 1707.041185127428,
+      "max_presence": 0.9028813094548056
+    },
+    {
+      "brand": "riyadh_air",
+      "count": 2503,
+      "frames_present": 1923,
+      "duration_s": 76.92,
+      "duration_frac": 0.04273333333333333,
+      "avg_presence": 0.506269061180179,
+      "presence_score": 38.94221618597937,
+      "total_presence": 1267.1914601339881,
+      "max_presence": 0.9136416982713058
+    },
+    {
+      "brand": "hyundai",
+      "count": 3131,
+      "frames_present": 2466,
+      "duration_s": 98.64,
+      "duration_frac": 0.0548,
+      "avg_presence": 0.3408789533125137,
+      "presence_score": 33.624299954746355,
+      "total_presence": 1067.2920028214805,
+      "max_presence": 0.8283873225410687
+    },
+    {
+      "brand": "ria_money_transfer",
+      "count": 2999,
+      "frames_present": 2159,
+      "duration_s": 86.36,
+      "duration_frac": 0.04797777777777778,
+      "avg_presence": 0.25865727230149643,
+      "presence_score": 22.33764203595723,
+      "total_presence": 775.7131596321879,
+      "max_presence": 0.7541984324373558
+    },
+    {
+      "brand": "adidas",
+      "count": 2209,
+      "frames_present": 1543,
+      "duration_s": 61.72,
+      "duration_frac": 0.03428888888888889,
+      "avg_presence": 0.2281770183994012,
+      "presence_score": 14.08308557561104,
+      "total_presence": 504.0430336442772,
+      "max_presence": 0.4477805463931112
+    },
+    {
+      "brand": "nike",
+      "count": 996,
+      "frames_present": 764,
+      "duration_s": 30.56,
+      "duration_frac": 0.016977777777777776,
+      "avg_presence": 0.1689444512440605,
+      "presence_score": 5.1629424300184885,
+      "total_presence": 168.26867343908424,
+      "max_presence": 0.562736361080276
+    }
+  ],
+  "montage": "/Users/oelmalak.22/Desktop/csc490/csc490-group2/outputs/atletico_pipeline_presence/logo_classes_montage.jpg",
+  "chart": "/Users/oelmalak.22/Desktop/csc490/csc490-group2/outputs/atletico_pipeline_presence/presence_scores_chart.jpg",
+  "clip_duration_s": 1800.0,
+  "presence_formula_brand": "presence_score = avg_presence * duration_s; duration_s = unique_frames_with_brand / fps",
+  "overall_presence_score_sum_supported": 155.02843489459985
+}

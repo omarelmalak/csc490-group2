@@ -148,7 +148,7 @@ These directories ship with only a `.gitkeep` so Git keeps the folder. Their *co
 | **`outputs/`** | Pipeline renders, presence charts/CSVs, optional Ultralytics train runs | `run_pipeline.sh`, scripts, local YOLO train |
 | **`results/custom-pipeline/classifier/`** | Placeholder for logo_classifier training charts (empty for now) | `Logo_Classifier_Train_Colab.ipynb` |
 
-`run_pipeline.sh` looks for `videos/athletico_real_2023.mp4` by default. If that file is missing it may fall back to a machine-specific `local-data/...` path; for portability, always copy the MP4 into `videos/`.
+`run_pipeline.sh` requires `--video videos/<match>.mp4` (or a single MP4 already in `videos/`). Output goes to `outputs/<video_stem>_pipeline_presence/` — nothing is hard-coded to a specific club.
 
 ---
 
@@ -186,20 +186,19 @@ pip install torch torchvision ultralytics opencv-python pillow numpy pandas pyya
 
 ```bash
 # 1. Put a match video in videos/
-cp /path/to/athletico_real_2023.mp4 videos/
+cp /path/to/some_match.mp4 videos/
 
-# 2. Run minutes 0–10 (defaults wire weights/ + outputs/)
-./run_pipeline.sh --start-minute 0 --end-minute 10
+# 2. Run (defaults: weights above, minutes 0–30, out-dir from video stem)
+./run_pipeline.sh --video videos/some_match.mp4
 ```
 
-Artifacts land in `outputs/atletico_pipeline_presence/`.
+Artifacts land in `outputs/some_match_pipeline_presence/`.
 
 ### With match-brand restriction
 
 ```bash
-./run_pipeline.sh --start-minute 0 --end-minute 10 \
-  --clubs "Atlético Madrid" "Real Madrid CF" --match-season 2023-24 \
-  --extra-brands "ea sports"
+./run_pipeline.sh --video videos/athletico_real_2023.mp4 \
+  --clubs "Atlético Madrid" "Real Madrid CF" --match-season 2023-24
 ```
 
 `--clubs` names must match **English Wikipedia page titles**. `--extra-brands` forces brands that wiki tables miss (broadcast overlays, etc.).
@@ -208,12 +207,12 @@ Artifacts land in `outputs/atletico_pipeline_presence/`.
 
 ```bash
 python scripts/render_detect_classify_presence.py \
-  --video videos/athletico_real_2023.mp4 \
-  --logo-weights weights/logo_detector.pt \
+  --video videos/some_match.mp4 \
+  --logo-weights weights/logo_detector_9_datasets.pt \
   --player-weights weights/player_detector.pt \
-  --logo-classifier-weights weights/logo_classifier.pth \
-  --out-dir outputs/my_run \
-  --start-minute 0 --end-minute 10 \
+  --logo-classifier-weights weights/logo_classifier_final.pth \
+  --out-dir outputs/some_match_pipeline_presence \
+  --start-minute 0 --end-minute 30 \
   --logo-conf 0.45 --max-box-area 0.25 --skip-wide
 ```
 
@@ -376,20 +375,29 @@ For each accepted logo hit:
 | \(q\) | `clarity` | \(\mathrm{clip}(\mathrm{LaplacianVar}(\text{crop})/250,\,0.1,\,1)\) — sharper crops weigh more |
 | \(m\) | `margin` | \(\mathrm{clip}((p_1-p_2)/0.3,\,0.1,\,1)\) — top-1 vs top-2 gap; ambiguous IDs down-weighted |
 
-Per-brand **avg_presence** = mean of hit scores for that brand. The summary also reports sum, count, max, and hit-weighted overall averages. Formula text is copied into `presence_summary.json` for each run.
+Per-brand chart metric:
+
+\[
+\text{presence\_score} = \text{avg\_presence} \times \text{duration\_s}
+\]
+
+- **avg_presence** — mean hit quality for that brand  
+- **duration_s** — unique frames with ≥1 hit of that brand ÷ fps (on-screen time)  
+
+CSV/JSON also keep raw `count`, `frames_present`, `total_presence`, and `max_presence`.
 
 ---
 
 ## Outputs explained
 
-Default wrapper directory: `outputs/atletico_pipeline_presence/`
+Default wrapper directory: `outputs/<video_stem>_pipeline_presence/`
 
 | File | Contents |
 |------|----------|
 | `*_pipeline.mp4` | Annotated video (player/logo boxes + brand labels) |
 | `logo_classes_montage.jpg` | Top crops per brand ranked by presence |
 | `presence_scores_chart.jpg` | Bar chart of avg presence by brand |
-| `presence_by_brand.csv` | Per-brand count / avg / sum / max |
+| `presence_by_brand.csv` | Per-brand count / frames / duration / avg / presence_score / sum / max |
 | `presence_summary.json` | Run metadata, formula, brand list, aggregates |
 | `hits.csv` | One row per detection (frame, box, brand, components) |
 | `README_presence.txt` | Short human-readable summary |
@@ -403,7 +411,7 @@ Local multi-class training writes under `outputs/runs/<name>/` (Ultralytics layo
 
 | Path | Role |
 |------|------|
-| `run_pipeline.sh` | Bash wrapper: picks video + default weights, creates `outputs/atletico_pipeline_presence/`, forwards extra CLI flags |
+| `run_pipeline.sh` | Bash wrapper: `--video` + default weights → `outputs/<video_stem>_pipeline_presence/`, forwards extra CLI flags |
 | `scripts/render_detect_classify_presence.py` | Full detect → contain → classify → presence → video/artifacts |
 | `scripts/match_brands.py` | Wikipedia kit/sponsor scrape → brand list / JSON; used by the pipeline for logit masking |
 | `scripts/train_and_render_brand_logos.py` | Subcommands `train` and `video` for multi-class brand YOLO |
@@ -435,6 +443,6 @@ git lfs pull   # if logo_classifier.pth is an LFS pointer
 1. Clone `final`, create venv, install deps, `git lfs pull`.
 2. Copy a match MP4 into `videos/`.
 3. Confirm `weights/logo_detector.pt`, `player_detector.pt`, and `logo_classifier.pth` exist.
-4. `./run_pipeline.sh --start-minute 0 --end-minute 5` and inspect `outputs/atletico_pipeline_presence/`.
+4. `./run_pipeline.sh --video videos/<match>.mp4 --start-minute 0 --end-minute 5` and inspect `outputs/<match>_pipeline_presence/`.
 5. Re-run with `--clubs ... --match-season ...` for a match-specific brand prior.
 6. When labels improve: retrain via the Colab notebooks, replace files under `weights/`, re-run.

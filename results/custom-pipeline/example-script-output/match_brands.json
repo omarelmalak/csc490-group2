@@ -1,0 +1,42 @@
+{
+  "brands": [
+    {
+      "brand": "Nike",
+      "role": "kit",
+      "source": "wiki:Atl\u00e9tico Madrid"
+    },
+    {
+      "brand": "Riyadh Air",
+      "role": "shirt",
+      "source": "wiki:Atl\u00e9tico Madrid"
+    },
+    {
+      "brand": "Ria Money Transfer",
+      "role": "shirt_back",
+      "source": "wiki:Atl\u00e9tico Madrid"
+    },
+    {
+      "brand": "Hyundai",
+      "role": "sleeve",
+      "source": "wiki:Atl\u00e9tico Madrid"
+    },
+    {
+      "brand": "Adidas",
+      "role": "kit",
+      "source": "wiki:Real Madrid CF"
+    },
+    {
+      "brand": "Emirates",
+      "role": "shirt",
+      "source": "wiki:Real Madrid CF"
+    }
+  ],
+  "class_mapping": {
+    "Nike": "nike",
+    "Riyadh Air": "riyadh_air",
+    "Ria Money Transfer": "ria_money_transfer",
+    "Hyundai": "hyundai",
+    "Adidas": "adidas",
+    "Emirates": "emirates"
+  }
+}
